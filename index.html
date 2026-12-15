@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculator</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #f7dce8;
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+
+        .calculator {
+            width: 100%;
+            max-width: 560px;
+        }
+
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #263044;
+            margin-bottom: 25px;
+        }
+
+        .top h1 {
+            font-size: 30px;
+        }
+
+        .theme {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .theme-options {
+            width: 78px;
+        }
+
+        .theme-numbers {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 5px;
+        }
+
+        .theme-switch {
+            height: 28px;
+            padding: 4px;
+            display: flex;
+            justify-content: space-between;
+            border-radius: 20px;
+            background: #263044;
+        }
+
+        .theme-dot {
+            width: 20px;
+            height: 20px;
+            border: none;
+            border-radius: 50%;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        .theme-dot.active {
+            background: #df5145;
+        }
+
+        .screen {
+            min-height: 125px;
+            padding: 20px 25px;
+            margin-bottom: 22px;
+            border-radius: 12px;
+            background: #202a40;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-end;
+            overflow: hidden;
+        }
+
+        #previous-value {
+            min-height: 22px;
+            color: #c8cbd4;
+            font-size: 16px;
+        }
+
+        #current-value {
+            max-width: 100%;
+            font-size: clamp(32px, 7vw, 48px);
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        .keypad {
+            padding: 22px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            border-radius: 12px;
+            background: #202a40;
+        }
+
+        .key {
+            min-height: 65px;
+            border: none;
+            border-radius: 9px;
+            background: #f1eee9;
+            color: #30394c;
+            font-size: 27px;
+            font-weight: bold;
+            box-shadow: 0 4px 0 #c9c3bd;
+            cursor: pointer;
+        }
+
+        .key:active {
+            transform: translateY(2px);
+        }
+
+        .key.special {
+            background: #9c9acb;
+            color: white;
+            font-size: 18px;
+            box-shadow: 0 4px 0 #7775a5;
+        }
+
+        .key.equal {
+            grid-column: span 2;
+            background: #df5145;
+            color: white;
+            font-size: 25px;
+            box-shadow: 0 4px 0 #ad392f;
+        }
+
+        .key.reset {
+            grid-column: span 2;
+        }
+
+        @media (max-width: 480px) {
+            .keypad {
+                gap: 12px;
+                padding: 17px;
+            }
+
+            .key {
+                min-height: 58px;
+                font-size: 23px;
+            }
+        }
+
+        /* Theme 2 */
+
+        body.theme-two {
+            background: #dce9f7;
+        }
+
+        body.theme-two .screen,
+        body.theme-two .keypad {
+            background: #26384d;
+        }
+
+        body.theme-two .key.special {
+            background: #4c86a8;
+            box-shadow: 0 4px 0 #35647f;
+        }
+
+        body.theme-two .key.equal {
+            background: #e09b43;
+        }
+
+        body.theme-two .theme-dot.active {
+            background: #e09b43;
+        }
+
+        /* Theme 3 */
+
+        body.theme-three {
+            background: #dcebdc;
+        }
+
+        body.theme-three .screen,
+        body.theme-three .keypad {
+            background: #263d35;
+        }
+
+        body.theme-three .key.special {
+            background: #77a77d;
+            box-shadow: 0 4px 0 #527c58;
+        }
+
+        body.theme-three .key.equal {
+            background: #d08c55;
+        }
+
+        body.theme-three .theme-dot.active {
+            background: #77a77d;
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="calculator">
+
+        <header class="top">
+            <h1>calc</h1>
+
+            <div class="theme">
+                <span>THEME</span>
+
+                <div class="theme-options">
+                    <div class="theme-numbers">
+                        <span>1</span>
+                        <span>2</span>
+                        <span>3</span>
+                    </div>
+
+                    <div class="theme-switch">
+                        <button class="theme-dot active" data-theme="1"></button>
+                        <button class="theme-dot" data-theme="2"></button>
+                        <button class="theme-dot" data-theme="3"></button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <section class="screen">
+            <div id="previous-value"></div>
+            <div id="current-value">0</div>
+        </section>
+
+        <section class="keypad">
+
+            <button class="key" data-number="7">7</button>
+            <button class="key" data-number="8">8</button>
+            <button class="key" data-number="9">9</button>
+            <button class="key special" data-action="delete">DEL</button>
+
+            <button class="key" data-number="4">4</button>
+            <button class="key" data-number="5">5</button>
+            <button class="key" data-number="6">6</button>
+            <button class="key" data-operator="+">+</button>
+
+            <button class="key" data-number="1">1</button>
+            <button class="key" data-number="2">2</button>
+            <button class="key" data-number="3">3</button>
+            <button class="key" data-operator="-">-</button>
+
+            <button class="key" data-number=".">.</button>
+            <button class="key" data-number="0">0</button>
+            <button class="key" data-operator="/">/</button>
+            <button class="key" data-operator="*">x</button>
+
+            <button class="key special reset" data-action="reset">RESET</button>
+            <button class="key equal" data-action="equals">=</button>
+
+        </section>
+
+    </main>
+
+    <script>
+        const currentValue = document.getElementById("current-value");
+        const previousValue = document.getElementById("previous-value");
+
+        const numberButtons = document.querySelectorAll("[data-number]");
+        const operatorButtons = document.querySelectorAll("[data-operator]");
+        const actionButtons = document.querySelectorAll("[data-action]");
+        const themeButtons = document.querySelectorAll(".theme-dot");
+
+        let currentNumber = "0";
+        let firstNumber = null;
+        let selectedOperator = null;
+        let shouldClearScreen = false;
+
+        function updateScreen() {
+            currentValue.textContent = currentNumber;
+        }
+
+        function addNumber(number) {
+
+            if (shouldClearScreen) {
+                currentNumber = "0";
+                shouldClearScreen = false;
+            }
+
+            if (number === "." && currentNumber.includes(".")) {
+                return;
+            }
+
+            if (currentNumber === "0" && number !== ".") {
+                currentNumber = number;
+            } else {
+                currentNumber += number;
+            }
+
+            updateScreen();
+        }
+
+        function chooseOperator(operator) {
+
+            if (selectedOperator !== null && !shouldClearScreen) {
+                calculate();
+            }
+
+            firstNumber = Number(currentNumber);
+            selectedOperator = operator;
+
+            previousValue.textContent = currentNumber + " " + operator;
+
+            shouldClearScreen = true;
+        }
+
+        function calculate() {
+
+            if (selectedOperator === null || firstNumber === null) {
+                return;
+            }
+
+            const secondNumber = Number(currentNumber);
+            let result;
+
+            if (selectedOperator === "+") {
+                result = firstNumber + secondNumber;
+            }
+
+            else if (selectedOperator === "-") {
+                result = firstNumber - secondNumber;
+            }
+
+            else if (selectedOperator === "*") {
+                result = firstNumber * secondNumber;
+            }
+
+            else if (selectedOperator === "/") {
+
+                if (secondNumber === 0) {
+                    currentNumber = "Xəta";
+                    updateScreen();
+
+                    previousValue.textContent = "Sıfıra bölmək olmaz";
+
+                    firstNumber = null;
+                    selectedOperator = null;
+                    shouldClearScreen = true;
+
+                    return;
+                }
+
+                result = firstNumber / secondNumber;
+            }
+
+            currentNumber = String(Number(result.toFixed(8)));
+
+            updateScreen();
+
+            previousValue.textContent = "";
+
+            firstNumber = null;
+            selectedOperator = null;
+            shouldClearScreen = true;
+        }
+
+        function deleteNumber() {
+
+            if (shouldClearScreen || currentNumber === "Xəta") {
+                currentNumber = "0";
+                shouldClearScreen = false;
+            }
+
+            else if (currentNumber.length > 1) {
+                currentNumber = currentNumber.slice(0, -1);
+            }
+
+            else {
+                currentNumber = "0";
+            }
+
+            updateScreen();
+        }
+
+        function resetCalculator() {
+
+            currentNumber = "0";
+            firstNumber = null;
+            selectedOperator = null;
+            shouldClearScreen = false;
+
+            previousValue.textContent = "";
+
+            updateScreen();
+        }
+
+        numberButtons.forEach(function(button) {
+
+            button.addEventListener("click", function() {
+                addNumber(button.dataset.number);
+            });
+
+        });
+
+        operatorButtons.forEach(function(button) {
+
+            button.addEventListener("click", function() {
+                chooseOperator(button.dataset.operator);
+            });
+
+        });
+
+        actionButtons.forEach(function(button) {
+
+            button.addEventListener("click", function() {
+
+                const action = button.dataset.action;
+
+                if (action === "delete") {
+                    deleteNumber();
+                }
+
+                else if (action === "reset") {
+                    resetCalculator();
+                }
+
+                else if (action === "equals") {
+                    calculate();
+                }
+
+            });
+
+        });
+
+        themeButtons.forEach(function(button) {
+
+            button.addEventListener("click", function() {
+
+                document.body.classList.remove("theme-two", "theme-three");
+
+                if (button.dataset.theme === "2") {
+                    document.body.classList.add("theme-two");
+                }
+
+                else if (button.dataset.theme === "3") {
+                    document.body.classList.add("theme-three");
+                }
+
+                themeButtons.forEach(function(item) {
+                    item.classList.remove("active");
+                });
+
+                button.classList.add("active");
+
+            });
+
+        });
+
+        document.addEventListener("keydown", function(event) {
+
+            if (/^[0-9.]$/.test(event.key)) {
+                addNumber(event.key);
+            }
+
+            else if (["+", "-", "*", "/"].includes(event.key)) {
+                chooseOperator(event.key);
+            }
+
+            else if (event.key === "Enter" || event.key === "=") {
+                calculate();
+            }
+
+            else if (event.key === "Backspace") {
+                deleteNumber();
+            }
+
+            else if (event.key === "Escape") {
+                resetCalculator();
+            }
+
+        });
+    </script>
+
+</body>
+  </html>
